@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yash Walia — Portfolio</title>
+
+  <!-- Fonts: Space Grotesk (Clean Display), Inter (Editorial Body), JetBrains Mono (Labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- jsPDF for auto-generating downloadable PDF resume from website data -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#000000',
+            obsidian: '#080808',
+            surface: '#111111',
+            borderline: '#242424',
+            muted: '#8C8C8C',
+            secondary: '#B3B3B3',
+            highlight: '#EAEAEA',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-void text-white antialiased">
+
+  <!-- Calm Minimal 3D WebGL Backdrop -->
+  <canvas id="studio-canvas" aria-hidden="true"></canvas>
+  <div class="studio-vignette" aria-hidden="true"></div>
+
+  <!-- Minimal Floating Navigation -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 border-b border-transparent">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 md:px-10">
+      <a href="#home" class="group flex items-center gap-3 focus:outline-none" aria-label="Yash Walia Home">
+        <span class="flex h-9 w-9 items-center justify-center border border-white/40 bg-black/70 font-display text-sm font-bold tracking-wider text-white transition group-hover:border-white group-hover:bg-white group-hover:text-black">
+          YW
+        </span>
+      </a>
+
+      <nav class="hidden items-center gap-8 md:flex" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active font-mono text-[11px] tracking-[0.18em] text-white uppercase transition hover:text-white">Home</a>
+        <a href="#about" class="nav-link font-mono text-[11px] tracking-[0.18em] text-secondary uppercase transition hover:text-white">About</a>
+        <a href="#skills" class="nav-link font-mono text-[11px] tracking-[0.18em] text-secondary uppercase transition hover:text-white">Skills</a>
+        <a href="#projects" class="nav-link font-mono text-[11px] tracking-[0.18em] text-secondary uppercase transition hover:text-white">Projects</a>
+        <a href="#experience" class="nav-link font-mono text-[11px] tracking-[0.18em] text-secondary uppercase transition hover:text-white">Leadership</a>
+        <a href="#resume" class="nav-link font-mono text-[11px] tracking-[0.18em] text-secondary uppercase transition hover:text-white">Resume</a>
+        <a href="#contact" class="nav-link font-mono text-[11px] tracking-[0.18em] text-secondary uppercase transition hover:text-white">Contact</a>
+      </nav>
+
+      <button id="mobile-menu-btn" type="button" class="flex h-10 w-10 items-center justify-center border border-borderline bg-black/70 text-white transition hover:border-white md:hidden" aria-label="Open Navigation Menu" aria-expanded="false">
+        <i data-lucide="menu" class="h-4 w-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Overlay -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden flex-col justify-between bg-black/95 px-8 py-8 backdrop-blur-xl md:hidden">
+    <div class="flex items-center justify-between border-b border-borderline pb-5">
+      <span class="flex h-9 w-9 items-center justify-center border border-white font-display text-sm font-bold text-white">YW</span>
+      <button id="mobile-menu-close" type="button" class="flex h-10 w-10 items-center justify-center border border-borderline text-white hover:border-white" aria-label="Close Navigation Menu">
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+    </div>
+    <nav class="flex flex-col gap-5 py-8">
+      <a href="#home" class="mobile-nav-link font-display text-3xl font-semibold text-white">Home</a>
+      <a href="#about" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">About</a>
+      <a href="#skills" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Skills</a>
+      <a href="#projects" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Projects</a>
+      <a href="#experience" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Leadership</a>
+      <a href="#interests" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Interests</a>
+      <a href="#education" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Education</a>
+      <a href="#resume" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Resume</a>
+      <a href="#contact" class="mobile-nav-link font-display text-3xl font-semibold text-secondary hover:text-white">Contact</a>
+    </nav>
+    <p class="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Dehradun, Uttarakhand, India</p>
+  </div>
+
+  <main>
+
+    <!-- ============================================================
+         HERO SECTION — CLEAN & FOCUSED
+    ============================================================ -->
+    <section id="home" class="relative flex min-h-screen items-center px-6 pt-24 pb-16 md:px-10">
+      <div class="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
+
+        <!-- Left: Clean Identity & Actions -->
+        <div class="order-2 lg:order-1 lg:col-span-7">
+          <h1 id="hero-title" class="font-display text-5xl font-bold leading-[1.02] tracking-[-0.03em] text-white sm:text-6xl md:text-7xl">
+            Yash Walia
+          </h1>
+
+          <p id="hero-subtitle" class="mt-4 text-lg font-medium text-highlight sm:text-xl">
+            B.Tech Computer Science Undergraduate
+          </p>
+
+          <p id="hero-interests" class="mt-3 font-mono text-xs tracking-[0.18em] text-secondary uppercase sm:text-[13px]">
+            AI &nbsp;•&nbsp; ML &nbsp;•&nbsp; Python &nbsp;•&nbsp; Development
+          </p>
+
+          <div id="hero-ctas" class="mt-9 flex flex-wrap items-center gap-4">
+            <a href="#projects" class="inline-flex items-center gap-2.5 border border-white bg-white px-6 py-3 font-mono text-[11px] font-medium tracking-[0.18em] text-black uppercase transition hover:bg-transparent hover:text-white">
+              <span>Explore My Work</span>
+              <i data-lucide="arrow-down-right" class="h-3.5 w-3.5"></i>
+            </a>
+            <button id="hero-download-resume-btn" type="button" class="inline-flex items-center gap-2.5 border border-borderline bg-black/80 px-6 py-3 font-mono text-[11px] font-medium tracking-[0.18em] text-white uppercase transition hover:border-white hover:bg-surface">
+              <span>Download My Resume</span>
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Uploaded Portrait Photo -->
+        <div class="order-1 flex justify-center lg:order-2 lg:col-span-5 lg:justify-end">
+          <div id="portrait-wrapper" class="relative w-64 sm:w-72 md:w-80 lg:w-[340px]">
+            <div class="portrait-spotlight" aria-hidden="true"></div>
+            <div class="portrait-shell">
+              <div class="relative aspect-[4/5] w-full overflow-hidden bg-[#0a0a0a]">
+                <img
+                  id="hero-portrait-img"
+                  src="images/profile.jpg"
+                  alt="Yash Walia"
+                  class="h-full w-full object-cover object-top grayscale contrast-110"
+                />
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         01 / ABOUT ME — FULL DETAILS (CLEAN, NO EXTRA BOX)
+    ============================================================ -->
+    <section id="about" class="border-t border-borderline bg-obsidian/80 px-6 py-24 md:px-10 md:py-28">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-10 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">01 / About Me</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+          A curious mind. A builder’s approach.
+        </h2>
+
+        <div class="reveal-block mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-secondary">
+          <p>
+            I am <span class="font-medium text-white">Yash Walia</span>, a third-year B.Tech Computer Science undergraduate at DIT University, Dehradun. I focus on Artificial Intelligence, Machine Learning, Deep Learning, Python, and Web Development.
+          </p>
+          <p>
+            Through student leadership and collaborative software development — from serving as School Headboy at Olympus High to leading the DITU ACM Student Chapter — I combine technical learning with clear communication, coordination, and execution.
+          </p>
+        </div>
+
+        <!-- Clean 4-column details grid -->
+        <div class="reveal-block mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="border border-borderline bg-black/80 p-5">
+            <p class="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Institution</p>
+            <p class="mt-2 text-sm font-semibold text-white">DIT University</p>
+            <p class="mt-0.5 text-xs text-secondary">Dehradun, Uttarakhand, India</p>
+          </div>
+          <div class="border border-borderline bg-black/80 p-5">
+            <p class="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Program</p>
+            <p class="mt-2 text-sm font-semibold text-white">B.Tech</p>
+            <p class="mt-0.5 text-xs text-secondary">Undergraduate Engineering</p>
+          </div>
+          <div class="border border-borderline bg-black/80 p-5">
+            <p class="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Degree &amp; Year</p>
+            <p class="mt-2 text-sm font-semibold text-white">Computer Science</p>
+            <p class="mt-0.5 text-xs text-secondary">Third Year</p>
+          </div>
+          <div class="border border-borderline bg-black/80 p-5">
+            <p class="font-mono text-[10px] tracking-[0.2em] text-muted uppercase">Leadership</p>
+            <p class="mt-2 text-sm font-semibold text-white">Chairperson (2026–2027)</p>
+            <p class="mt-0.5 text-xs text-secondary">DITU ACM Student Chapter</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         02 / TECHNICAL SKILLS — SCANNABLE IN ONE GO
+    ============================================================ -->
+    <section id="skills" class="border-t border-borderline bg-black/90 px-6 py-24 md:px-10 md:py-28">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-10 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">02 / Technical Skills</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+          Tools I work with. Concepts I explore.
+        </h2>
+
+        <!-- Clean 2x2 Grid — Immediately Scannable -->
+        <div class="reveal-block mt-12 grid gap-6 md:grid-cols-2">
+          <!-- Programming Languages -->
+          <div class="clean-card p-6 sm:p-7">
+            <div class="mb-4 flex items-center justify-between border-b border-borderline pb-3">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="code-2" class="h-4 w-4 text-white"></i>
+                <h3 class="font-display text-lg font-semibold text-white">Programming Languages</h3>
+              </div>
+              <span class="font-mono text-[10px] text-muted">05</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">C</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">Java</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">Python</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">R</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">JavaScript</span>
+            </div>
+          </div>
+
+          <!-- Web Development -->
+          <div class="clean-card p-6 sm:p-7">
+            <div class="mb-4 flex items-center justify-between border-b border-borderline pb-3">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="globe" class="h-4 w-4 text-white"></i>
+                <h3 class="font-display text-lg font-semibold text-white">Web Development</h3>
+              </div>
+              <span class="font-mono text-[10px] text-muted">03</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">HTML5</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">CSS3</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">JavaScript</span>
+            </div>
+          </div>
+
+          <!-- Tools & Platforms -->
+          <div class="clean-card p-6 sm:p-7">
+            <div class="mb-4 flex items-center justify-between border-b border-borderline pb-3">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="wrench" class="h-4 w-4 text-white"></i>
+                <h3 class="font-display text-lg font-semibold text-white">Tools &amp; Platforms</h3>
+              </div>
+              <span class="font-mono text-[10px] text-muted">03</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">Git</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">GitHub</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">cPanel</span>
+            </div>
+          </div>
+
+          <!-- DSA & Core Concepts (Only Data Structures & Graph Algorithms as requested) -->
+          <div class="clean-card p-6 sm:p-7">
+            <div class="mb-4 flex items-center justify-between border-b border-borderline pb-3">
+              <div class="flex items-center gap-2.5">
+                <i data-lucide="network" class="h-4 w-4 text-white"></i>
+                <h3 class="font-display text-lg font-semibold text-white">DSA &amp; Core Concepts</h3>
+              </div>
+              <span class="font-mono text-[10px] text-muted">02</span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">Data Structures</span>
+              <span class="border border-borderline bg-black px-3.5 py-1.5 font-mono text-xs text-highlight">Graph Algorithms</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         03 / SELECTED WORK — DITU ACM OFFICIAL WEBSITE ONLY
+    ============================================================ -->
+    <section id="projects" class="border-t border-borderline bg-obsidian/80 px-6 py-24 md:px-10 md:py-28">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-10 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">03 / Selected Work</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block mb-12 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+          Featured Project
+        </h2>
+
+        <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+          <!-- Subtle 3D Tilting Browser Mockup -->
+          <div class="reveal-block browser-stage lg:col-span-7">
+            <div id="browser-mockup" class="browser-mockup overflow-hidden border border-white/20 bg-[#070707]">
+              <div class="flex items-center justify-between border-b border-borderline bg-[#101010] px-4 py-3">
+                <div class="flex items-center gap-1.5" aria-hidden="true">
+                  <span class="h-2.5 w-2.5 rounded-full border border-white/30"></span>
+                  <span class="h-2.5 w-2.5 rounded-full border border-white/20"></span>
+                  <span class="h-2.5 w-2.5 rounded-full border border-white/20"></span>
+                </div>
+                <div class="flex items-center gap-2 border border-borderline bg-black/70 px-3 py-1 font-mono text-[10px] text-secondary">
+                  <i data-lucide="lock" class="h-2.5 w-2.5 text-white/60"></i>
+                  <span>https://ditu.acm.org/</span>
+                </div>
+                <span class="font-mono text-[9px] tracking-[0.18em] text-muted uppercase">Live</span>
+              </div>
+
+              <div class="bg-[#050505] p-6 sm:p-8">
+                <div class="mb-5 flex items-center justify-between border-b border-white/10 pb-3">
+                  <span class="font-display text-sm font-bold tracking-wide text-white">DITU ACM SC</span>
+                  <div class="hidden gap-4 font-mono text-[10px] text-muted uppercase sm:flex">
+                    <span>About</span>
+                    <span>Domains</span>
+                    <span>Team</span>
+                    <span>Events</span>
+                    <span>Quiz</span>
+                  </div>
+                </div>
+
+                <h3 class="font-display text-2xl font-bold text-white sm:text-3xl">
+                  We Build What Comes Next.
+                </h3>
+                <p class="mt-2 max-w-md text-xs leading-relaxed text-secondary">
+                  Official student chapter website presenting technical domains, executive leadership, events, and an interactive tech quiz.
+                </p>
+
+                <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  <div class="border border-borderline bg-obsidian p-3">
+                    <p class="font-mono text-[9px] text-muted uppercase">01 / About</p>
+                    <p class="mt-1 text-xs font-medium text-white">Student-Oriented</p>
+                  </div>
+                  <div class="border border-borderline bg-obsidian p-3">
+                    <p class="font-mono text-[9px] text-muted uppercase">02 / Domains</p>
+                    <p class="mt-1 text-xs font-medium text-white">5 Tech Domains</p>
+                  </div>
+                  <div class="border border-borderline bg-obsidian p-3">
+                    <p class="font-mono text-[9px] text-muted uppercase">03 / Team</p>
+                    <p class="mt-1 text-xs font-medium text-white">Board &amp; Mentors</p>
+                  </div>
+                  <div class="border border-borderline bg-obsidian p-3">
+                    <p class="font-mono text-[9px] text-muted uppercase">04 / Events</p>
+                    <p class="mt-1 text-xs font-medium text-white">Workshops &amp; Showcase</p>
+                  </div>
+                  <div class="border border-borderline bg-obsidian p-3">
+                    <p class="font-mono text-[9px] text-muted uppercase">05 / Quiz</p>
+                    <p class="mt-1 text-xs font-medium text-white">Tech Challenge</p>
+                  </div>
+                  <div class="border border-borderline bg-obsidian p-3">
+                    <p class="font-mono text-[9px] text-muted uppercase">06 / Contact</p>
+                    <p class="mt-1 text-xs font-medium text-white">Chapter Desk</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project Details -->
+          <div class="reveal-block lg:col-span-5">
+            <p class="font-mono text-[10px] tracking-[0.22em] text-muted uppercase">Collaborative Web Project</p>
+            <h3 class="mt-2 font-display text-2xl font-bold text-white sm:text-3xl">
+              DITU ACM Student Chapter — Official Website
+            </h3>
+            <p class="mt-4 text-sm leading-relaxed text-secondary">
+              Developed to establish a digital presence for the student chapter and showcase its activities, domains, and initiatives with collaborative team contributions.
+            </p>
+
+            <ul class="mt-6 space-y-2.5 border-t border-borderline pt-5 text-sm text-secondary">
+              <li class="flex items-start gap-3">
+                <span class="mt-2 h-1 w-1 shrink-0 bg-white"></span>
+                <span>Developed frontend components using HTML, CSS, and JavaScript.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-2 h-1 w-1 shrink-0 bg-white"></span>
+                <span>Managed the GitHub repository and integrated team contributions.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-2 h-1 w-1 shrink-0 bg-white"></span>
+                <span>Managed website deployment and hosting through cPanel.</span>
+              </li>
+            </ul>
+
+            <div class="mt-7 flex flex-wrap gap-3">
+              <a href="https://ditu.acm.org/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-white bg-white px-5 py-2.5 font-mono text-[11px] font-medium tracking-[0.16em] text-black uppercase transition hover:bg-transparent hover:text-white">
+                <span>View Live Website</span>
+                <i data-lucide="external-link" class="h-3.5 w-3.5"></i>
+              </a>
+              <a href="https://github.com/Yashwalia16/Ditu-acm-website" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 border border-borderline bg-black px-5 py-2.5 font-mono text-[11px] tracking-[0.16em] text-white uppercase transition hover:border-white">
+                <i data-lucide="github" class="h-3.5 w-3.5"></i>
+                <span>View Source Code</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         04 / LEADERSHIP — 2023 TO 2027 TIMELINE
+    ============================================================ -->
+    <section id="experience" class="border-t border-borderline bg-black/90 px-6 py-24 md:px-10 md:py-28">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-10 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">04 / Leadership</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block mb-14 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+          Leadership through responsibility.
+        </h2>
+
+        <!-- Clean Vertical Timeline -->
+        <div class="relative mx-auto max-w-4xl">
+          <div class="absolute top-2 bottom-2 left-[11px] w-px bg-borderline md:left-[180px]" aria-hidden="true"></div>
+
+          <!-- 2023-2024 -->
+          <div class="reveal-block relative mb-8 grid gap-4 pl-10 md:grid-cols-[180px_1fr] md:gap-10 md:pl-0">
+            <span class="absolute top-2 left-[7px] h-2.5 w-2.5 rounded-full border border-white bg-black md:left-[176px]" aria-hidden="true"></span>
+            <div class="md:pr-8 md:text-right">
+              <span class="font-mono text-xs font-medium tracking-[0.16em] text-secondary">2023–2024</span>
+            </div>
+            <div class="clean-card p-6">
+              <h3 class="font-display text-xl font-bold text-white">School Headboy</h3>
+              <p class="mt-1 font-mono text-[11px] tracking-[0.14em] text-secondary uppercase">Olympus High, Dehradun</p>
+              <p class="mt-3 text-sm leading-relaxed text-secondary">
+                Represented the student body, coordinated school events, and supported discipline, teamwork, and campus initiatives.
+              </p>
+            </div>
+          </div>
+
+          <!-- 2024-2025 -->
+          <div class="reveal-block relative mb-8 grid gap-4 pl-10 md:grid-cols-[180px_1fr] md:gap-10 md:pl-0">
+            <span class="absolute top-2 left-[7px] h-2.5 w-2.5 rounded-full border border-white bg-black md:left-[176px]" aria-hidden="true"></span>
+            <div class="md:pr-8 md:text-right">
+              <span class="font-mono text-xs font-medium tracking-[0.16em] text-secondary">2024–2025</span>
+            </div>
+            <div class="clean-card p-6">
+              <h3 class="font-display text-xl font-bold text-white">Core Member</h3>
+              <p class="mt-1 font-mono text-[11px] tracking-[0.14em] text-secondary uppercase">DIT University ACM Student Chapter</p>
+              <p class="mt-3 text-sm leading-relaxed text-secondary">
+                Contributed to chapter activities, collaborated with the team on student technical events, and supported chapter execution.
+              </p>
+            </div>
+          </div>
+
+          <!-- 2025-2026 -->
+          <div class="reveal-block relative mb-8 grid gap-4 pl-10 md:grid-cols-[180px_1fr] md:gap-10 md:pl-0">
+            <span class="absolute top-2 left-[7px] h-2.5 w-2.5 rounded-full border border-white bg-black md:left-[176px]" aria-hidden="true"></span>
+            <div class="md:pr-8 md:text-right">
+              <span class="font-mono text-xs font-medium tracking-[0.16em] text-secondary">2025–2026</span>
+            </div>
+            <div class="clean-card p-6">
+              <h3 class="font-display text-xl font-bold text-white">Head of Public Relations</h3>
+              <p class="mt-1 font-mono text-[11px] tracking-[0.14em] text-secondary uppercase">DITU ACM Student Chapter</p>
+              <p class="mt-3 text-sm leading-relaxed text-secondary">
+                Managed chapter communication, outreach, event publicity, promotional initiatives, and student engagement.
+              </p>
+            </div>
+          </div>
+
+          <!-- 2026-2027 -->
+          <div class="reveal-block relative grid gap-4 pl-10 md:grid-cols-[180px_1fr] md:gap-10 md:pl-0">
+            <span class="absolute top-2 left-[7px] h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_16px_rgba(255,255,255,0.85)] md:left-[176px]" aria-hidden="true"></span>
+            <div class="md:pr-8 md:text-right">
+              <span class="inline-block border border-white bg-white px-2.5 py-0.5 font-mono text-xs font-medium tracking-[0.12em] text-black">2026–2027</span>
+            </div>
+            <div class="border border-white/45 bg-surface p-6">
+              <h3 class="font-display text-xl font-bold text-white">Chairperson</h3>
+              <p class="mt-1 font-mono text-[11px] tracking-[0.14em] text-highlight uppercase">DITU ACM Student Chapter</p>
+              <p class="mt-3 text-sm leading-relaxed text-secondary">
+                Leading student chapter initiatives, coordinating the core team, supporting technical workshops and events, and guiding overall chapter growth.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         05 / AREAS OF INTEREST
+    ============================================================ -->
+    <section id="interests" class="border-t border-borderline bg-obsidian/80 px-6 py-24 md:px-10 md:py-28">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-10 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">05 / Areas of Interest</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block mb-12 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+          Exploring what comes next.
+        </h2>
+
+        <div class="reveal-block grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="clean-card p-6">
+            <i data-lucide="cpu" class="h-5 w-5 text-white"></i>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Artificial Intelligence (AI)</h3>
+            <p class="mt-2 text-sm leading-relaxed text-secondary">Exploring intelligent systems and computational problem-solving approaches.</p>
+          </div>
+          <div class="clean-card p-6">
+            <i data-lucide="trending-up" class="h-5 w-5 text-white"></i>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Machine Learning (ML)</h3>
+            <p class="mt-2 text-sm leading-relaxed text-secondary">Learning algorithms, data-driven models, and predictive systems.</p>
+          </div>
+          <div class="clean-card p-6">
+            <i data-lucide="terminal" class="h-5 w-5 text-white"></i>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Python</h3>
+            <p class="mt-2 text-sm leading-relaxed text-secondary">Core language for prototyping, automation, and AI/ML exploration.</p>
+          </div>
+          <div class="clean-card p-6">
+            <i data-lucide="layers" class="h-5 w-5 text-white"></i>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Development</h3>
+            <p class="mt-2 text-sm leading-relaxed text-secondary">Building practical, maintainable software and digital solutions.</p>
+          </div>
+          <div class="clean-card p-6">
+            <i data-lucide="brain-circuit" class="h-5 w-5 text-white"></i>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Deep Learning (DL)</h3>
+            <p class="mt-2 text-sm leading-relaxed text-secondary">Exploring neural networks and layered deep learning architectures.</p>
+          </div>
+          <div class="clean-card p-6">
+            <i data-lucide="layout" class="h-5 w-5 text-white"></i>
+            <h3 class="mt-4 font-display text-lg font-semibold text-white">Web Development</h3>
+            <p class="mt-2 text-sm leading-relaxed text-secondary">Crafting clean, responsive frontend interfaces and live deployments.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         06 / EDUCATION — FOUNDATION BEHIND THE JOURNEY
+    ============================================================ -->
+    <section id="education" class="border-t border-borderline bg-black/90 px-6 py-24 md:px-10 md:py-28">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-10 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">06 / Education</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block mb-12 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
+          The foundation behind the journey.
+        </h2>
+
+        <div class="reveal-block grid gap-6 md:grid-cols-2">
+          <!-- University -->
+          <div class="clean-card p-7">
+            <p class="font-mono text-[10px] tracking-[0.22em] text-muted uppercase">Undergraduate</p>
+            <h3 class="mt-3 font-display text-2xl font-bold text-white">DIT University</h3>
+            <p class="mt-1 text-base font-medium text-highlight">B.Tech — Computer Science</p>
+            <p class="mt-1 text-sm text-secondary">Dehradun, Uttarakhand, India</p>
+            <p class="mt-4 inline-block border border-borderline bg-black px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-secondary uppercase">
+              Currently Pursuing Third Year
+            </p>
+          </div>
+
+          <!-- School -->
+          <div class="clean-card p-7">
+            <p class="font-mono text-[10px] tracking-[0.22em] text-muted uppercase">Schooling</p>
+            <h3 class="mt-3 font-display text-2xl font-bold text-white">Olympus High</h3>
+            <p class="mt-1 text-base font-medium text-highlight">School Education</p>
+            <p class="mt-1 text-sm text-secondary">Dehradun, Uttarakhand, India</p>
+            <p class="mt-4 inline-block border border-borderline bg-black px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-secondary uppercase">
+              School Headboy • 2023–2024
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         07 / RESUME — SIMPLE & CLEAN WITH DOWNLOAD + PREVIEW MODAL
+    ============================================================ -->
+    <section id="resume" class="border-t border-borderline bg-obsidian/80 px-6 py-20 md:px-10 md:py-24">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal-block mb-8 flex items-center gap-4">
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">07 / Resume</span>
+          <span class="h-px flex-1 bg-borderline"></span>
+        </div>
+
+        <div class="reveal-block flex flex-col justify-between gap-6 border border-borderline bg-black/80 p-8 sm:p-10 md:flex-row md:items-center">
+          <div>
+            <h2 class="font-display text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
+              My Resume
+            </h2>
+            <p class="mt-2 max-w-xl text-sm leading-relaxed text-secondary">
+              Download a complete, recruiter-ready PDF resume built directly from my education, technical skills, leadership timeline, and featured project.
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-wrap gap-3">
+            <button id="resume-preview-btn" type="button" class="inline-flex items-center gap-2 border border-borderline bg-black px-5 py-3 font-mono text-[11px] font-medium tracking-[0.16em] text-white uppercase transition hover:border-white hover:bg-surface">
+              <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+              <span>Preview</span>
+            </button>
+            <button id="resume-download-btn" type="button" class="inline-flex items-center gap-2 border border-white bg-white px-5 py-3 font-mono text-[11px] font-medium tracking-[0.16em] text-black uppercase transition hover:bg-transparent hover:text-white">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>
+              <span>Download Resume</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         08 / CONTACT
+    ============================================================ -->
+    <section id="contact" class="border-t border-borderline bg-black px-6 py-24 md:px-10 md:py-32">
+      <div class="mx-auto max-w-5xl text-center">
+        <div class="reveal-block mb-8 flex items-center justify-center gap-4">
+          <span class="h-px w-12 bg-borderline"></span>
+          <span class="font-mono text-[11px] tracking-[0.24em] text-secondary uppercase">08 / Contact</span>
+          <span class="h-px w-12 bg-borderline"></span>
+        </div>
+
+        <h2 class="reveal-block font-display text-4xl font-bold leading-tight tracking-[-0.03em] text-white sm:text-5xl md:text-6xl">
+          Let’s build something meaningful.
+        </h2>
+
+        <p class="reveal-block mx-auto mt-5 max-w-xl text-sm leading-relaxed text-secondary sm:text-base">
+          Open to connecting about technology, collaborative projects, and opportunities to learn and build.
+        </p>
+
+        <div class="reveal-block mt-12 grid gap-4 sm:grid-cols-3">
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=yashwalia0616@gmail.com" target="_blank" rel="noopener noreferrer" class="clean-card flex flex-col items-center justify-center p-6">
+            <i data-lucide="mail" class="h-5 w-5 text-white"></i>
+            <span class="mt-3 font-mono text-[11px] tracking-[0.2em] text-white uppercase">Email</span>
+            <span class="mt-1 font-mono text-[11px] text-secondary">yashwalia0616@gmail.com</span>
+          </a>
+
+          <a href="https://github.com/Yashwalia16" target="_blank" rel="noopener noreferrer" class="clean-card flex flex-col items-center justify-center p-6">
+            <i data-lucide="github" class="h-5 w-5 text-white"></i>
+            <span class="mt-3 font-mono text-[11px] tracking-[0.2em] text-white uppercase">GitHub</span>
+            <span class="mt-1 font-mono text-[11px] text-secondary">github.com/Yashwalia16</span>
+          </a>
+
+          <a href="https://www.linkedin.com/in/yash-walia-165877303/" target="_blank" rel="noopener noreferrer" class="clean-card flex flex-col items-center justify-center p-6">
+            <i data-lucide="linkedin" class="h-5 w-5 text-white"></i>
+            <span class="mt-3 font-mono text-[11px] tracking-[0.2em] text-white uppercase">LinkedIn</span>
+            <span class="mt-1 font-mono text-[11px] text-secondary">in/yash-walia-165877303</span>
+          </a>
+        </div>
+
+        <button id="copy-email-btn" type="button" class="mt-6 inline-flex items-center gap-2 border border-borderline bg-obsidian px-4 py-2 font-mono text-[10px] tracking-[0.18em] text-secondary uppercase transition hover:border-white hover:text-white">
+          <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+          <span>Copy Email Address</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Minimal Footer -->
+  <footer class="border-t border-borderline bg-black px-6 py-10 md:px-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 md:flex-row">
+      <div class="text-center md:text-left">
+        <p class="font-display text-lg font-bold tracking-wide text-white">YASH WALIA</p>
+        <p class="mt-1 font-mono text-[10px] tracking-[0.2em] text-muted uppercase">
+          Computer Science • Technology • Continuous Learning
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 font-mono text-[10px] tracking-[0.18em] text-secondary uppercase">
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=yashwalia0616@gmail.com" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">Email</a>
+        <a href="https://github.com/Yashwalia16" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">GitHub</a>
+        <a href="https://www.linkedin.com/in/yash-walia-165877303/" target="_blank" rel="noopener noreferrer" class="transition hover:text-white">LinkedIn</a>
+        <button id="back-to-top-btn" type="button" class="inline-flex items-center gap-1.5 border border-borderline px-3 py-1.5 text-white transition hover:border-white">
+          <span>Top</span>
+          <i data-lucide="arrow-up" class="h-3 w-3"></i>
+        </button>
+      </div>
+    </div>
+    <div class="mx-auto mt-8 max-w-6xl border-t border-white/10 pt-5 text-center font-mono text-[10px] tracking-[0.18em] text-muted uppercase md:text-left">
+      © <span id="copyright-year">2026</span> Yash Walia.
+    </div>
+  </footer>
+
+  <!-- In-Page Complete Resume Preview Modal -->
+  <div id="resume-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-4 backdrop-blur-md sm:p-8" role="dialog" aria-modal="true" aria-labelledby="resume-modal-title">
+    <div class="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border border-white/25 bg-[#0a0a0a] shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borderline bg-black px-5 py-3.5">
+        <span id="resume-modal-title" class="font-mono text-[11px] tracking-[0.18em] text-secondary uppercase">Yash_Walia_Resume.pdf</span>
+        <div class="flex items-center gap-2">
+          <button id="modal-download-resume-btn" type="button" class="inline-flex items-center gap-1.5 border border-white bg-white px-3.5 py-1.5 font-mono text-[10px] font-medium tracking-[0.14em] text-black uppercase transition hover:bg-transparent hover:text-white">
+            <i data-lucide="download" class="h-3 w-3"></i>
+            <span>Download PDF</span>
+          </button>
+          <button id="resume-modal-close" type="button" class="flex h-8 w-8 items-center justify-center border border-borderline text-white transition hover:border-white" aria-label="Close Resume Preview">
+            <i data-lucide="x" class="h-4 w-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto bg-white p-6 text-black sm:p-10">
+        <!-- Header -->
+        <div class="border-b-2 border-black pb-4">
+          <h3 class="font-display text-2xl font-bold tracking-tight text-black sm:text-3xl">YASH WALIA</h3>
+          <p class="mt-0.5 text-sm font-medium text-neutral-700">B.Tech Computer Science Undergraduate — DIT University, Dehradun, Uttarakhand</p>
+          <p class="mt-2 text-xs text-neutral-600">
+            yashwalia0616@gmail.com &nbsp;|&nbsp; github.com/Yashwalia16 &nbsp;|&nbsp; linkedin.com/in/yash-walia-165877303
+          </p>
+        </div>
+
+        <!-- Profile Summary -->
+        <div class="mt-5">
+          <h4 class="border-b border-neutral-300 pb-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-black uppercase">Profile Summary</h4>
+          <p class="mt-2 text-xs leading-relaxed text-neutral-800">
+            Third-year B.Tech Computer Science undergraduate at DIT University, Dehradun, with strong interest in Artificial Intelligence, Machine Learning, Deep Learning, Python, and Web Development. Experienced student leader serving as Chairperson of the DITU ACM Student Chapter (2026–2027), with hands-on frontend development, GitHub repository coordination, and cPanel deployment experience.
+          </p>
+        </div>
+
+        <!-- Education -->
+        <div class="mt-5">
+          <h4 class="border-b border-neutral-300 pb-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-black uppercase">Education</h4>
+          <div class="mt-2 space-y-2.5 text-xs">
+            <div class="flex flex-col justify-between sm:flex-row sm:items-baseline">
+              <div>
+                <p class="font-semibold text-black">DIT University, Dehradun, Uttarakhand</p>
+                <p class="text-neutral-700">B.Tech — Computer Science</p>
+              </div>
+              <span class="font-mono text-[10px] text-neutral-600">Currently Third Year</span>
+            </div>
+            <div class="flex flex-col justify-between sm:flex-row sm:items-baseline">
+              <div>
+                <p class="font-semibold text-black">Olympus High, Dehradun, Uttarakhand</p>
+                <p class="text-neutral-700">School Education — School Headboy (2023–2024)</p>
+              </div>
+              <span class="font-mono text-[10px] text-neutral-600">Schooling</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Skills -->
+        <div class="mt-5">
+          <h4 class="border-b border-neutral-300 pb-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-black uppercase">Technical Skills</h4>
+          <div class="mt-2 grid gap-1.5 text-xs text-neutral-800">
+            <p><span class="font-semibold text-black">Programming Languages:</span> C, Java, Python, R, JavaScript</p>
+            <p><span class="font-semibold text-black">Web Development:</span> HTML5, CSS3, JavaScript</p>
+            <p><span class="font-semibold text-black">Tools &amp; Platforms:</span> Git, GitHub, cPanel</p>
+            <p><span class="font-semibold text-black">DSA &amp; Core Concepts:</span> Data Structures, Graph Algorithms</p>
+            <p><span class="font-semibold text-black">Areas of Interest:</span> Artificial Intelligence (AI), Machine Learning (ML), Deep Learning (DL), Python, Development, Web Development</p>
+          </div>
+        </div>
+
+        <!-- Selected Project -->
+        <div class="mt-5">
+          <h4 class="border-b border-neutral-300 pb-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-black uppercase">Featured Project</h4>
+          <div class="mt-2 text-xs">
+            <div class="flex flex-col justify-between sm:flex-row sm:items-baseline">
+              <p class="font-semibold text-black">DITU ACM Student Chapter — Official Website</p>
+              <span class="font-mono text-[10px] text-neutral-600">ditu.acm.org</span>
+            </div>
+            <ul class="mt-1.5 list-disc space-y-1 pl-4 text-neutral-800">
+              <li>Developed frontend components using HTML, CSS, and JavaScript to establish the chapter’s official web presence.</li>
+              <li>Managed the GitHub repository (github.com/Yashwalia16/Ditu-acm-website) and integrated collaborative team contributions.</li>
+              <li>Handled website deployment, hosting, and structural maintenance through cPanel.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Leadership -->
+        <div class="mt-5">
+          <h4 class="border-b border-neutral-300 pb-1 font-mono text-[10px] font-semibold tracking-[0.18em] text-black uppercase">Leadership &amp; Experience</h4>
+          <div class="mt-2 space-y-3 text-xs">
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="font-semibold text-black">Chairperson — DITU ACM Student Chapter</p>
+                <span class="shrink-0 font-mono text-[10px] text-neutral-600">2026–2027</span>
+              </div>
+              <ul class="mt-1 list-disc space-y-0.5 pl-4 text-neutral-800">
+                <li>Leading student chapter initiatives, coordinating the core team, and supporting technical workshops and events.</li>
+                <li>Encouraging student participation and guiding overall chapter growth and collaborative activities.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="font-semibold text-black">Head of Public Relations — DITU ACM Student Chapter</p>
+                <span class="shrink-0 font-mono text-[10px] text-neutral-600">2025–2026</span>
+              </div>
+              <ul class="mt-1 list-disc space-y-0.5 pl-4 text-neutral-800">
+                <li>Managed chapter communication, outreach, event publicity, and promotional initiatives.</li>
+                <li>Supported student engagement and visibility across campus technical events.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="font-semibold text-black">Core Member — DIT University ACM Student Chapter</p>
+                <span class="shrink-0 font-mono text-[10px] text-neutral-600">2024–2025</span>
+              </div>
+              <p class="mt-1 text-neutral-800">Contributed to chapter activities, collaborated with the team on student technical events, and supported execution.</p>
+            </div>
+            <div>
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="font-semibold text-black">School Headboy — Olympus High, Dehradun</p>
+                <span class="shrink-0 font-mono text-[10px] text-neutral-600">2023–2024</span>
+              </div>
+              <p class="mt-1 text-neutral-800">Represented the student body, coordinated school events, and promoted teamwork and campus initiatives.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="pointer-events-none fixed right-6 bottom-6 z-50 translate-y-4 border border-white/40 bg-black/95 px-4 py-3 font-mono text-[11px] tracking-[0.1em] text-white opacity-0 backdrop-blur-md"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
