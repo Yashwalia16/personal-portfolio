@@ -1,32 +1,61 @@
-# Yash Walia — Portfolio Website
+# Personal Developer Portfolio
 
-Clean, responsive monochrome portfolio website built with HTML, CSS, JavaScript, Tailwind CSS (CDN), Three.js, GSAP, Lucide Icons, and jsPDF.
+Welcome to my personal developer portfolio!
+
+This repository contains the source code for my personal portfolio website, designed to showcase my technical skills, projects, experience, and achievements as a Computer Science student.
+
+## About Me
+
+I am a third-year B.Tech Computer Science student passionate about software development, Artificial Intelligence, Machine Learning, and emerging technologies.
+
+I enjoy building creative digital experiences, exploring new technologies, and working on projects that solve real-world problems.
+
+## Tech Stack
+
+- HTML5
+- CSS3
+- JavaScript
+- Responsive Web Design
+
+## Features
+
+- Modern and interactive user interface
+- Smooth animations and transitions
+- Responsive website design
+- Projects showcase
+- Technical skills and experience
+- Professional profile and contact information
 
 ## Project Structure
 
-```
-yash-walia-portfolio/
-├── index.html          # Main page markup
-├── styles.css          # Custom styling & monochrome studio theme
-├── script.js           # 3D backdrop, scroll animations, resume PDF generator & interactions
+```text
+personal-portfolio/
 ├── images/
-│   └── profile.jpg     # Portrait photo
+├── index.html
+├── styles.css
+├── script.js
 └── README.md
 ```
 
-## Run Locally
+## Getting Started
 
-Open `index.html` directly in any modern browser, or serve it with a local server (recommended):
+To run this project locally:
 
-```bash
-python3 -m http.server 8000
-```
+1. Clone the repository.
 
-Then visit `http://localhost:8000`.
+   ```bash
+   git clone YOUR_REPOSITORY_URL
+   ```
 
-## Deploy on GitHub Pages
+2. Open the project folder.
 
-1. Create a new repository on GitHub and push all files from this folder to the `main` branch.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**.
-4. Your portfolio will be live at `https://<your-username>.github.io/<repo-name>/`.
+3. Open `index.html` in your browser.
+
+## Connect With Me
+
+- LinkedIn: YOUR_LINKEDIN_URL
+- GitHub: YOUR_GITHUB_URL
+
+---
+
+Developed with passion and curiosity.
