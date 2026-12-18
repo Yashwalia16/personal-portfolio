@@ -51,11 +51,6 @@ To run this project locally:
 
 3. Open `index.html` in your browser.
 
-## Connect With Me
 
-- LinkedIn: YOUR_LINKEDIN_URL
-- GitHub: YOUR_GITHUB_URL
-
----
 
 Developed with passion and curiosity.
